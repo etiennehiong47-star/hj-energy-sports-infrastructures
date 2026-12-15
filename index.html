@@ -347,4 +347,76 @@ $('ap').addEventListener('keydown',e=>{if(e.key==='Enter')$('apb').click()});
 $('alo').onclick=()=>{if(unsub){unsub();unsub=null}$('ag').style.display='none';$('al').style.display='block'};
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body>
+<script type="module">
+const cdn = ["https:", "", "www." + "gstatic.com", "firebasejs", "11.0.2"].join("/");
+             
+const { initializeApp } = await import(`${cdn}/firebase-app.js`);
+const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } = await import(`${cdn}/firebase-firestore.js`);
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDinXDvrdPybft54DEAoItLT1nfTEcgJ9s",
+  authDomain: ["hj-energy", "firebaseapp", "com"].join("."),
+  projectId: "hj-energy",
+  storageBucket: ["hj-energy", "firebasestorage", "app"].join("."),
+  messagingSenderId: "438425628035",
+  appId: "1:438425628035:web:ca4c2ed863dfc368e89ab6"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const colDevis = collection(db, "devis_hj");
+
+const btnEnvoi = document.getElementById('qw');
+if (btnEnvoi) {
+  btnEnvoi.addEventListener('click', async () => {
+    const cl = document.getElementById('qn').value.trim();
+    if (!cl) return;
+    await addDoc(colDevis, {
+      numero: document.querySelector('#qd h2')?.textContent || 'DEVIS',
+      agent: document.getElementById('qk').value.trim(),
+      client: cl,
+      telephone: document.getElementById('qt').value.trim(),
+      projet: document.getElementById('qp').value.trim(),
+      statut: 'En attente',
+      date: serverTimestamp()
+    });
+  });
+}
+
+const zoneAdmin = document.getElementById('ag');
+if (zoneAdmin) {
+  const bloc = document.createElement('div');
+  bloc.className = 'c';
+  bloc.innerHTML = '<h3>Devis reçus en temps réel</h3><div id="fb-devis-list">Chargement...</div>';
+  zoneAdmin.insertBefore(bloc, zoneAdmin.firstChild);
+
+  onSnapshot(query(colDevis, orderBy('date', 'desc')), (snap) => {
+    const cont = document.getElementById('fb-devis-list');
+    if (!cont) return;
+    if (snap.empty) { cont.innerHTML = '<p>Aucun devis reçu pour le moment.</p>'; return; }
+    cont.innerHTML = snap.docs.map(d => {
+      const v = d.data();
+      const numClient = (v.telephone || '').replace(/\D/g, '');
+      const msgValide = encodeURIComponent(`Bonjour ${v.client}, votre ${v.numero} (${v.projet}) a été validé par la Direction Générale de HJ Energy & Sports Infrastructures.`);
+      return `<div class="p">
+        <h4>${v.numero} — ${v.client} (${v.statut})</h4>
+        <div class="m">Agent : ${v.agent} | Tél : ${v.telephone} | Projet : ${v.projet}</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="validerDevis('${d.id}','${numClient}','${msgValide}')">✅ Valider & WhatsApp</button>
+          <button class="btn" style="background:#ce1126;color:#fff" onclick="supprDevis('${d.id}')">Supprimer</button>
+        </div>
+      </div>`;
+    }).join('');
+  });
+
+  window.validerDevis = async (id, tel, msg) => {
+    await updateDoc(doc(db, "devis_hj", id), { statut: 'Validé par PDG' });
+    if (tel) window.open(["https:/", "wa.me", `${tel}?text=${msg}`].join("/"), '_blank');
+  };
+  window.supprDevis = async (id) => {
+    await deleteDoc(doc(db, "devis_hj", id));
+  };
+}
+</script>
+  
 </html>
