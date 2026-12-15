@@ -332,7 +332,6 @@ $('qT').disabled=SENT;const tt=T[$('qT').value];$('qd').innerHTML=`<div class="d
 <table><tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>Total</th><th class="np"></th></tr>${Q.map((l,i)=>`<tr><td>${esc(l.n)}</td><td>${l.q}</td><td>${f(l.u)}</td><td>${f(l.q*l.u)}</td><td class="np"><button class="x" data-q="${i}" aria-label="Supprimer">✕</button></td></tr>`).join('')||'<tr><td colspan="5">Aucune ligne</td></tr>'}</table>
 <p class="tt">Total HT : ${f(ht)} FCFA<br>TVA 19,25 % : ${f(tv)} FCFA<br><b>Total TTC : ${f(ht+tv)} FCFA</b></p><p style="font-size:.8rem">${tt[1]}</p></div>`}
 
-const HA="8b69c4ff915f8232c1aea0fdc2f545258b64e86e535f8ea4df335fcc6505f929";
 
 $('qx').onclick=()=>{const y=$('qy'),bad=m=>{y.style.color='#ff6b6b';y.textContent=m};
 if(SENT){Q=[];SENT=false;nq();['qn','qt','qp'].forEach(i=>$(i).value='');$('qx').textContent='✅ Préparer l’envoi au PDG (WhatsApp)';y.textContent='';rq();return}
@@ -340,18 +339,21 @@ const ag=$('qk').value.trim(),cl=$('qn').value.trim();if(!ag||!cl||!Q.length)ret
 const ht=Q.reduce((t,l)=>t+l.q*l.u,0),tv=$('qv').checked?Math.round(ht*.1925):0,mt=Q.filter(l=>l.c!=null),mm=mt.reduce((t,l)=>t+l.q*(l.u-l.c),0),tt=T[$('qT').value];
 const msg=['*'+tt[0]+' N° '+NQ+'*','Agent : '+ag,'Client : '+cl+($('qt').value?' ('+$('qt').value+')':''),'Objet : '+($('qp').value||'—'),'',...Q.map(l=>'• '+l.n+' × '+l.q+' à '+f(l.u)+' FCFA'),'','Total HT : '+f(ht)+' FCFA','TVA : '+f(tv)+' FCFA','*Total TTC : '+f(ht+tv)+' FCFA*','Marge matériel : '+f(mm)+' FCFA','','Merci de valider.'].join('\n');
 y.style.color='#f5c518';y.innerHTML='<a class="btn" id="qw" href="https://wa.me/237687219809?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">📲 Ouvrir WhatsApp et envoyer au PDG</a>';
-$('qw').onclick=()=>{SENT=true;$('qx').textContent='➕ Nouveau document';rq();$('qy').style.color='#3ddc84';$('qy').textContent='✔ Document transmis au PDG par WhatsApp.'}};
+$('qw').onclick=()=>{if(window.saveDevis)window.saveDevis({numero:NQ,type:tt[0],agent:ag,client:cl,telephone:$('qt').value.trim(),projet:$('qp').value.trim(),lignes:Q.map(l=>({designation:l.n,qte:l.q,pu:l.u})),ht:ht,tva:tv,ttc:ht+tv,marge:mm});SENT=true;$('qx').textContent='➕ Nouveau document';rq();$('qy').style.color='#3ddc84';$('qy').textContent='✔ Document transmis au PDG par WhatsApp.'}};
 let unsub=null;
-$('apb').onclick=async()=>{try{if(await sha($('ap').value)===HA){$('al').style.display='none';$('ag').style.display='block';$('ae').textContent='';$('ap').value=''}else $('ae').textContent='Code incorrect. Espace réservé au PDG.'}catch(e){$('ae').textContent='Vérification impossible sur ce navigateur.'}};
+$('apb').onclick=async()=>{const er=$('ae');try{if(!window.pdgLogin){er.textContent='Connexion en cours de chargement, réessayez dans un instant.';return}
+await window.pdgLogin($('ap').value);$('al').style.display='none';$('ag').style.display='block';er.textContent='';$('ap').value=''}catch(e){const c=e&&e.code||'';
+er.textContent=/invalid-credential|wrong-password|user-not-found|missing-password|invalid-login/.test(c)?'Code incorrect. Espace réservé au PDG.':c==='auth/too-many-requests'?'Trop d’essais. Réessayez dans quelques minutes.':c==='auth/operation-not-allowed'?'Connexion PDG non activée dans Firebase.':'Connexion impossible ('+(c||'erreur')+').'}};
 $('ap').addEventListener('keydown',e=>{if(e.key==='Enter')$('apb').click()});
-$('alo').onclick=()=>{if(unsub){unsub();unsub=null}$('ag').style.display='none';$('al').style.display='block'};
+$('alo').onclick=()=>{if(window.pdgLogout)window.pdgLogout();if(unsub){unsub();unsub=null}$('ag').style.display='none';$('al').style.display='block'};
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body>
 <script type="module">
 const cdn = ["https:", "", "www." + "gstatic.com", "firebasejs", "11.0.2"].join("/");
              
 const { initializeApp } = await import(`${cdn}/firebase-app.js`);
-const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } = await import(`${cdn}/firebase-firestore.js`);
+const { getFirestore, collection, addDoc, onSnapshot, doc, getDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } = await import(`${cdn}/firebase-firestore.js`);
+const { getAuth, signInWithEmailAndPassword, signOut } = await import(`${cdn}/firebase-auth.js`);
 
 const firebaseConfig = {
   apiKey: "AIzaSyDinXDvrdPybft54DEAoItLT1nfTEcgJ9s",
@@ -364,59 +366,85 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
+const PDG_EMAIL = 'etiennehiong47@gmail.com';
 const colDevis = collection(db, "devis_hj");
 
-const btnEnvoi = document.getElementById('qw');
-if (btnEnvoi) {
-  btnEnvoi.addEventListener('click', async () => {
-    const cl = document.getElementById('qn').value.trim();
-    if (!cl) return;
-    await addDoc(colDevis, {
-      numero: document.querySelector('#qd h2')?.textContent || 'DEVIS',
-      agent: document.getElementById('qk').value.trim(),
-      client: cl,
-      telephone: document.getElementById('qt').value.trim(),
-      projet: document.getElementById('qp').value.trim(),
-      statut: 'En attente',
-      date: serverTimestamp()
-    });
-  });
-}
+window.saveDevis = async (d) => {
+  try {
+    await addDoc(colDevis, { ...d, statut: 'En attente', date: serverTimestamp() });
+  } catch (e) {
+    console.error(e);
+    const y = document.getElementById('qy');
+    if (y) { y.style.color = '#ff6b6b'; y.textContent = '⚠ Devis non enregistré dans la base (' + (e.code || e.message) + ')'; }
+  }
+};
 
 const zoneAdmin = document.getElementById('ag');
-if (zoneAdmin) {
-  const bloc = document.createElement('div');
-  bloc.className = 'c';
-  bloc.innerHTML = '<h3>Devis reçus en temps réel</h3><div id="fb-devis-list">Chargement...</div>';
-  zoneAdmin.insertBefore(bloc, zoneAdmin.firstChild);
+let stopList = null;
 
-  onSnapshot(query(colDevis, orderBy('date', 'desc')), (snap) => {
+function startAdminList() {
+  if (!zoneAdmin || stopList) return;
+  let bloc = document.getElementById('fb-bloc');
+  if (!bloc) {
+    bloc = document.createElement('div');
+    bloc.id = 'fb-bloc';
+    bloc.className = 'c';
+    bloc.innerHTML = '<h3>Devis reçus en temps réel</h3><div id="fb-devis-list">Chargement...</div>';
+    zoneAdmin.insertBefore(bloc, zoneAdmin.firstChild);
+  }
+  stopList = onSnapshot(query(colDevis, orderBy('date', 'desc')), (snap) => {
     const cont = document.getElementById('fb-devis-list');
     if (!cont) return;
     if (snap.empty) { cont.innerHTML = '<p>Aucun devis reçu pour le moment.</p>'; return; }
     cont.innerHTML = snap.docs.map(d => {
       const v = d.data();
-      const numClient = (v.telephone || '').replace(/\D/g, '');
-      const msgValide = encodeURIComponent(`Bonjour ${v.client}, votre ${v.numero} (${v.projet}) a été validé par la Direction Générale de HJ Energy & Sports Infrastructures.`);
       return `<div class="p">
-        <h4>${v.numero} — ${v.client} (${v.statut})</h4>
-        <div class="m">Agent : ${v.agent} | Tél : ${v.telephone} | Projet : ${v.projet}</div>
+        <h4>${esc(String(v.numero || ''))} — ${esc(String(v.client || ''))} (${esc(String(v.statut || ''))})</h4>
+        <div class="m">Agent : ${esc(String(v.agent || ''))} | Tél : ${esc(String(v.telephone || ''))} | Projet : ${esc(String(v.projet || ''))}<br>Total TTC : ${f(v.ttc || 0)} FCFA</div>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" onclick="validerDevis('${d.id}','${numClient}','${msgValide}')">✅ Valider & WhatsApp</button>
-          <button class="btn" style="background:#ce1126;color:#fff" onclick="supprDevis('${d.id}')">Supprimer</button>
+          <button class="btn" data-act="val" data-id="${esc(d.id)}">✅ Valider & WhatsApp</button>
+          <button class="btn" style="background:#ce1126;color:#fff" data-act="del" data-id="${esc(d.id)}">Supprimer</button>
         </div>
       </div>`;
     }).join('');
+  }, (err) => {
+    const cont = document.getElementById('fb-devis-list');
+    if (cont) cont.innerHTML = '<p style="color:#ff6b6b">⚠ Lecture impossible : ' + esc(err.code || err.message) + '</p>';
   });
-
-  window.validerDevis = async (id, tel, msg) => {
-    await updateDoc(doc(db, "devis_hj", id), { statut: 'Validé par PDG' });
-    if (tel) window.open(["https:/", "wa.me", `${tel}?text=${msg}`].join("/"), '_blank');
-  };
-  window.supprDevis = async (id) => {
-    await deleteDoc(doc(db, "devis_hj", id));
-  };
 }
+
+if (zoneAdmin) {
+  zoneAdmin.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    try {
+      if (btn.dataset.act === 'val') {
+        const snap = await getDoc(doc(db, "devis_hj", id));
+        const v = snap.data() || {};
+        await updateDoc(doc(db, "devis_hj", id), { statut: 'Validé par PDG' });
+        const tel = (v.telephone || '').replace(/\D/g, '');
+        const msg = encodeURIComponent(`Bonjour ${v.client}, votre ${v.numero} (${v.projet}) a été validé par la Direction Générale de HJ Energy & Sports Infrastructures.`);
+        if (tel) window.open(`https://wa.me/${tel}?text=${msg}`, '_blank');
+      } else if (btn.dataset.act === 'del') {
+        if (confirm('Supprimer ce devis ?')) await deleteDoc(doc(db, "devis_hj", id));
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Action refusée : ' + (err.code || err.message));
+    }
+  });
+}
+
+window.pdgLogin = async (code) => {
+  await signInWithEmailAndPassword(auth, PDG_EMAIL, code);
+  startAdminList();
+};
+window.pdgLogout = async () => {
+  if (stopList) { stopList(); stopList = null; }
+  try { await signOut(auth); } catch (e) { console.error(e); }
+};
 </script>
   
 </html>
