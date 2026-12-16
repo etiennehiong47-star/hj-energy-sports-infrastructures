@@ -249,38 +249,7 @@ h1{display:flex;align-items:center;gap:12px}.bk{width:36px;height:36px;border-ra
 <div style="margin-top:12px"><button class="btn" id="ca">Ajouter</button></div></div>
 <div class="c" id="cl"></div><button class="btn" id="alo" style="background:transparent;color:#f5c518;border:1px solid #f5c518">🔒 Verrouiller</button></div></section>
 </div>
- <div class="c" style="margin-top: 20px;">
-  <h2>Le Fondateur : Hiong Étienne Justin</h2>
-  <p><strong>Fondateur &amp; Promoteur de HJ Energy &amp; Sports Infrastructures</strong></p>
-  <p>Originaire de Ndom dans le département de la Sanaga-Maritime, <strong>Hiong Étienne Justin</strong> est un entrepreneur camerounais animé par la volonté de transformer durablement les infrastructures de proximité.</p>
-  <p>Fort d'une expérience professionnelle de près de seize ans dans le secteur de la distribution électrique au Cameroun, il a acquis une solide maîtrise technique du terrain et des enjeux énergétiques locaux. C'est fort de ce bagage qu'il fonde <strong>HJ Energy &amp; Sports Infrastructures</strong>, une société dédiée à l'intégration de solutions solaires et à la modernisation d'équipements sportifs.</p>
-  <p>Fils de l'illustre footballeur international camerounais <strong>Emmanuel Kundé</strong>, Étienne Justin Hiong perpétue cet héritage d'excellence, de rigueur et d'engagement envers la jeunesse.</p>
-
-  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 20px;">
-    
-    <img src="IMG-20250519-WA0002.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250519_140915_1.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250528_192054.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250528_192104.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250610_223544.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250612_194836.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250625_114648.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250625_114858.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250630_102946.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250630_123607.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250710_080156.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250710_170859.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250712_054519.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250715_104729.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20250716_121304.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="IMG_20251222_103237.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="Screenshot_2025-05-18-20-59-21-997_com.whatsapp.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-    <img src="Screenshot_2025-05-18-21-04-01-317_com.whatsapp.jpg" alt="Hiong Étienne Justin" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #f5c518;">
-  </div>
- </div>
-  
-  
-<script>
+ <script>
 const S={gym:{l:.30,h:.40},stadium:{l:.60,h:.05},pool:{l:.10,h:.60}};
 const $=id=>document.getElementById(id);
 const f=n=>Math.round(n).toLocaleString('fr-FR');
@@ -370,9 +339,60 @@ const auth = getAuth(app);
 const PDG_EMAIL = 'etiennehiong47@gmail.com';
 const colDevis = collection(db, "devis_hj");
 
+const estValide = (v) => String(v.statut || '').startsWith('Validé');
+const badge = (statut) => estValide({ statut })
+  ? '<span style="background:#3ddc84;color:#111;padding:3px 9px;border-radius:8px;font-weight:700;font-size:.8rem">✅ Validé</span>'
+  : '<span style="background:#f5c518;color:#111;padding:3px 9px;border-radius:8px;font-weight:700;font-size:.8rem">⏳ En attente de validation</span>';
+
+/* ---------- Côté agent : suivi de mes devis ---------- */
+const CLE_MES = 'hj_mes_devis';
+const lireMes = () => { try { return JSON.parse(localStorage.getItem(CLE_MES) || '[]'); } catch (e) { return []; } };
+const ecrireMes = (l) => { try { localStorage.setItem(CLE_MES, JSON.stringify(l.slice(0, 20))); } catch (e) {} };
+const etatMes = {};
+const stopsMes = {};
+
+function renderMes() {
+  const gn = document.getElementById('gn');
+  if (!gn) return;
+  const liste = lireMes();
+  let bloc = document.getElementById('mes-devis');
+  if (!bloc) {
+    bloc = document.createElement('div');
+    bloc.id = 'mes-devis';
+    bloc.className = 'c';
+    gn.insertBefore(bloc, gn.firstChild);
+  }
+  if (!liste.length) { bloc.style.display = 'none'; return; }
+  bloc.style.display = '';
+  bloc.innerHTML = '<h3 style="margin:0 0 8px">Mes devis envoyés</h3>' + liste.map(m => {
+    const e = etatMes[m.id];
+    let st;
+    if (!e) st = '<span class="m">Chargement…</span>';
+    else if (e.absent) st = '<span class="m">Supprimé par la direction</span>';
+    else if (e.erreur) st = '<span class="m">Statut indisponible</span>';
+    else st = badge(e.statut);
+    return `<div class="p"><h4>${esc(String(m.numero || ''))} — ${esc(String(m.client || ''))}</h4><div class="m">${f(m.ttc || 0)} FCFA</div><div style="margin-top:6px">${st}</div></div>`;
+  }).join('');
+}
+
+function suivreMes() {
+  lireMes().forEach(m => {
+    if (stopsMes[m.id]) return;
+    stopsMes[m.id] = onSnapshot(doc(db, 'devis_hj', m.id), (snap) => {
+      etatMes[m.id] = snap.exists() ? { statut: snap.data().statut } : { absent: true };
+      renderMes();
+    }, () => { etatMes[m.id] = { erreur: true }; renderMes(); });
+  });
+  renderMes();
+}
+
 window.saveDevis = async (d) => {
   try {
-    await addDoc(colDevis, { ...d, statut: 'En attente', date: serverTimestamp() });
+    const ref = await addDoc(colDevis, { ...d, statut: 'En attente', date: serverTimestamp() });
+    const l = lireMes();
+    l.unshift({ id: ref.id, numero: d.numero, client: d.client, ttc: d.ttc });
+    ecrireMes(l);
+    suivreMes();
   } catch (e) {
     console.error(e);
     const y = document.getElementById('qy');
@@ -380,8 +400,38 @@ window.saveDevis = async (d) => {
   }
 };
 
+/* ---------- Côté PDG : liste avec filtres ---------- */
 const zoneAdmin = document.getElementById('ag');
 let stopList = null;
+let adminDocs = [];
+let filtre = 'attente';
+
+function renderAdmin() {
+  const cont = document.getElementById('fb-devis-list');
+  if (!cont) return;
+  if (!adminDocs.length) { cont.innerHTML = '<p>Aucun devis reçu pour le moment.</p>'; return; }
+  const nbVal = adminDocs.filter(d => estValide(d.data())).length;
+  const nbAtt = adminDocs.length - nbVal;
+  const bt = (cle, label) => `<button class="btn" data-act="flt" data-id="${cle}" style="${filtre === cle ? '' : 'background:transparent;color:#f5c518;border:1px solid #f5c518'}">${label}</button>`;
+  const barre = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${bt('attente', '⏳ En attente (' + nbAtt + ')')}${bt('valide', '✅ Validés (' + nbVal + ')')}${bt('tous', 'Tous (' + adminDocs.length + ')')}</div>`;
+  const vus = adminDocs.filter(d => filtre === 'tous' || (filtre === 'valide') === estValide(d.data()));
+  const corps = vus.length ? vus.map(d => {
+    const v = d.data();
+    const ok = estValide(v);
+    return `<div class="p">
+      <h4>${esc(String(v.numero || ''))} — ${esc(String(v.client || ''))}</h4>
+      <div style="margin:4px 0">${badge(v.statut)}</div>
+      <div class="m">Agent : ${esc(String(v.agent || ''))} | Tél : ${esc(String(v.telephone || ''))} | Projet : ${esc(String(v.projet || ''))}<br>Total TTC : ${f(v.ttc || 0)} FCFA</div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        ${ok
+          ? `<button class="btn" data-act="wa" data-id="${esc(d.id)}">📲 Renvoyer au client</button>`
+          : `<button class="btn" data-act="val" data-id="${esc(d.id)}">✅ Valider & WhatsApp</button>`}
+        <button class="btn" style="background:#ce1126;color:#fff" data-act="del" data-id="${esc(d.id)}">Supprimer</button>
+      </div>
+    </div>`;
+  }).join('') : '<p>Aucun devis dans cette liste.</p>';
+  cont.innerHTML = barre + corps;
+}
 
 function startAdminList() {
   if (!zoneAdmin || stopList) return;
@@ -394,24 +444,19 @@ function startAdminList() {
     zoneAdmin.insertBefore(bloc, zoneAdmin.firstChild);
   }
   stopList = onSnapshot(query(colDevis, orderBy('date', 'desc')), (snap) => {
-    const cont = document.getElementById('fb-devis-list');
-    if (!cont) return;
-    if (snap.empty) { cont.innerHTML = '<p>Aucun devis reçu pour le moment.</p>'; return; }
-    cont.innerHTML = snap.docs.map(d => {
-      const v = d.data();
-      return `<div class="p">
-        <h4>${esc(String(v.numero || ''))} — ${esc(String(v.client || ''))} (${esc(String(v.statut || ''))})</h4>
-        <div class="m">Agent : ${esc(String(v.agent || ''))} | Tél : ${esc(String(v.telephone || ''))} | Projet : ${esc(String(v.projet || ''))}<br>Total TTC : ${f(v.ttc || 0)} FCFA</div>
-        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" data-act="val" data-id="${esc(d.id)}">✅ Valider & WhatsApp</button>
-          <button class="btn" style="background:#ce1126;color:#fff" data-act="del" data-id="${esc(d.id)}">Supprimer</button>
-        </div>
-      </div>`;
-    }).join('');
+    adminDocs = snap.docs;
+    renderAdmin();
   }, (err) => {
     const cont = document.getElementById('fb-devis-list');
     if (cont) cont.innerHTML = '<p style="color:#ff6b6b">⚠ Lecture impossible : ' + esc(err.code || err.message) + '</p>';
   });
+}
+
+function ouvrirWhatsApp(v) {
+  const tel = (v.telephone || '').replace(/\D/g, '');
+  if (!tel) return;
+  const msg = encodeURIComponent(`Bonjour ${v.client}, votre ${v.numero} (${v.projet}) a été validé par la Direction Générale de HJ Energy & Sports Infrastructures.`);
+  window.open(`https://wa.me/${tel}?text=${msg}`, '_blank');
 }
 
 if (zoneAdmin) {
@@ -419,14 +464,16 @@ if (zoneAdmin) {
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
     const id = btn.dataset.id;
+    if (btn.dataset.act === 'flt') { filtre = id; renderAdmin(); return; }
     try {
       if (btn.dataset.act === 'val') {
         const snap = await getDoc(doc(db, "devis_hj", id));
         const v = snap.data() || {};
         await updateDoc(doc(db, "devis_hj", id), { statut: 'Validé par PDG' });
-        const tel = (v.telephone || '').replace(/\D/g, '');
-        const msg = encodeURIComponent(`Bonjour ${v.client}, votre ${v.numero} (${v.projet}) a été validé par la Direction Générale de HJ Energy & Sports Infrastructures.`);
-        if (tel) window.open(`https://wa.me/${tel}?text=${msg}`, '_blank');
+        ouvrirWhatsApp(v);
+      } else if (btn.dataset.act === 'wa') {
+        const snap = await getDoc(doc(db, "devis_hj", id));
+        ouvrirWhatsApp(snap.data() || {});
       } else if (btn.dataset.act === 'del') {
         if (confirm('Supprimer ce devis ?')) await deleteDoc(doc(db, "devis_hj", id));
       }
@@ -443,8 +490,11 @@ window.pdgLogin = async (code) => {
 };
 window.pdgLogout = async () => {
   if (stopList) { stopList(); stopList = null; }
+  adminDocs = [];
   try { await signOut(auth); } catch (e) { console.error(e); }
 };
+
+suivreMes();
 </script>
   
 </html>
